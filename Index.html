@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Music</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090914;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#151326;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+.logo{font-size:25px;font-weight:bold;color:#a78bfa}
+button{background:#8b5cf6;color:white;border:0;padding:12px 17px;border-radius:10px;cursor:pointer}
+main{padding:22px;max-width:900px;margin:auto}
+.hero{background:linear-gradient(135deg,#5b21b6,#17102d);padding:35px 22px;border-radius:20px;margin-bottom:25px}
+.hero h1{font-size:38px}
+input{background:#201c33;color:white;border:1px solid #51466f;padding:13px;border-radius:10px;width:100%;margin:10px 0}
+.card{background:#171426;padding:18px;border-radius:15px;margin:15px 0}
+.song{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #393047}
+.song button{padding:9px}
+.price{font-size:30px;color:#c4b5fd;font-weight:bold}
+small{color:#b9b3c9}
+footer{text-align:center;padding:30px;color:#999}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">♫ NOVA MUSIC</div>
+<button onclick="document.getElementById('upload').scrollIntoView()">Upload Music</button>
+</header>
+
+<main>
+<section class="hero">
+<h1>Your Music. Your World.</h1>
+<p>Discover new artists. Share your sound. Download your favourite music.</p>
+<button onclick="document.getElementById('discover').scrollIntoView()">Explore Music</button>
+</section>
+
+<div class="card">
+<h2>🔎 Find Music</h2>
+<input id="search" placeholder="Search songs or artists..." oninput="renderSongs()">
+</div>
+
+<section class="card" id="discover">
+<h2>🎧 Discover Music</h2>
+<div id="songs"><p>No songs uploaded yet. Be the first artist!</p></div>
+</section>
+
+<section class="card" id="upload">
+<h2>🎤 Artist Music Upload</h2>
+<p>Share your music with the world.</p>
+<input id="artist" placeholder="Artist name">
+<input id="title" placeholder="Song title">
+<input id="file" type="file" accept="audio/*">
+<button onclick="uploadSong()">Upload Song</button>
+<p id="uploadMessage"></p>
+</section>
+
+<section class="card">
+<h2>💎 Nova Premium</h2>
+<p>Enjoy the premium music experience.</p>
+<p class="price">$3.99</p>
+<ul>
+<li>Offline downloads</li>
+<li>Premium listening experience</li>
+<li>Support your favourite artists</li>
+<li>More music features</li>
+</ul>
+<button onclick="alert('Premium subscriptions will be available soon!')">Get Premium</button>
+</section>
+
+<section class="card">
+<h2>🌟 About Nova Music</h2>
+<p>Nova Music gives big and upcoming artists a place to upload and share their music. Discover new talent and enjoy music wherever you go.</p>
+</section>
+</main>
+
+<footer>
+<p>© 2026 Nova Music</p>
+<p>Created by Khayden Bessye</p>
+</footer>
+
+<script>
+let songs=[];
+
+function uploadSong(){
+const artist=document.getElementById('artist').value.trim();
+const title=document.getElementById('title').value.trim();
+const file=document.getElementById('file').files[0];
+
+if(!artist||!title||!file){
+document.getElementById('uploadMessage').textContent="Please complete all fields.";
+return;
+}
+
+if(file.size>15*1024*1024){
+document.getElementById('uploadMessage').textContent="File must be under 15MB.";
+return;
+}
+
+const url=URL.createObjectURL(file);
+songs.push({artist,title,file,url});
+renderSongs();
+
+document.getElementById('uploadMessage').textContent="Song added successfully!";
+document.getElementById('artist').value="";
+document.getElementById('title').value="";
+document.getElementById('file').value="";
+}
+
+function renderSongs(){
+const search=document.getElementById('search').value.toLowerCase();
+const list=document.getElementById('songs');
+const filtered=songs.filter(s=>(s.title+" "+s.artist).toLowerCase().includes(search));
+
+if(!filtered.length){
+list.innerHTML="<p>No songs found.</p>";
+return;
+}
+
+list.innerHTML="";
+filtered.forEach(song=>{
+const item=document.createElement('div');
+item.className="song";
+
+const info=document.createElement('div');
+const name=document.createElement('strong');
+name.textContent=song.title;
+const artist=document.createElement('small');
+artist.textContent=" by "+song.artist;
+info.append(name,document.createElement('br'),artist);
+
+const audio=document.createElement('audio');
+audio.controls=true;
+audio.src=song.url;
+
+const download=document.createElement('a');
+download.href=song.url;
+download.download=song.title+".mp3";
+download.textContent="⬇ Download";
+download.style.color="#c4b5fd";
+
+item.append(info,audio,download);
+list.appendChild(item);
+});
+}
+</script>
+</body>
+</html>
